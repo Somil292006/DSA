@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="padding: 2rem;">
+    <div class="post-header" style="display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.5rem;">
+        {% if post.author.profile_picture %}
+            <img src="{{ url_for('static', filename='uploads/' + post.author.profile_picture) }}" alt="Avatar" style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover;">
+        {% else %}
+            <div style="width: 45px; height: 45px; border-radius: 50%; background: var(--light-blue); color: var(--text-main); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.3rem;">
+                {{ post.author.username[0]|upper }}
+            </div>
+        {% endif %}
+        <div>
+            <div style="font-size: 1rem; font-weight: 600; color: var(--text-main);">
+                {% if post.tags %}m/{{ post.tags.split(',')[0].strip() }}{% else %}m/General{% endif %}
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">
+                <a href="{{ url_for('user.profile', username=post.author.username) }}" style="color: inherit; text-decoration: none;">u/{{ post.author.username }}</a> • {{ post.created_at.strftime('%H:%M %b %d') }}
+            </div>
+        </div>
+    </div>
+    
+    <h2 class="post-title" style="font-size: 1.8rem; margin-bottom: 1rem;">{{ post.title }}</h2>
+    
+    <div class="post-body" style="font-size: 1.1rem; border-left: 4px solid var(--border-color); padding-left: 1rem; margin-bottom: 2rem;">
+        {{ post.description.replace('\n', '<br>') | safe }}
+        {% if post.image_path %}
+        <div class="post-image" style="margin-top: 1rem;">
+            <img src="{{ url_for('static', filename='uploads/' + post.image_path) }}" alt="Post image" style="max-width: 100%; border-radius: 8px;">
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="post-footer">
+        <div class="pill-group">
+            <form action="{{ url_for('post.like_post', post_id=post.id) }}" method="POST" class="action-form">
+                <button type="submit" class="pill-btn">
+                    <span style="color: #ff4500;">⬆️</span> {{ post.likes }} <span style="color: #718096; margin-left: 5px;">⬇️</span>
+                </button>
+            </form>
+            <button class="pill-btn" onclick="navigator.clipboard.writeText('{{ url_for('post.view_post', post_id=post.id, _external=True) }}'); alert('Link copied!')">
+                ↗️ Share
+            </button>
+        </div>
+    </div>
+</div>
+
+{% if matched_mentors and post.user_id == session.get('user_id') %}
+<div class="mentor-match-box">
+    <h3 class="mentor-match-title">✨ Smart Mentor Matches</h3>
+    <p style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--hover-blue);">Based on your post tags, we found these mentors who can help:</p>
+    
+    {% for mentor in matched_mentors %}
+    <div class="mentor-card">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-color); display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--primary-blue);">
+            {{ mentor.username[0]|upper }}
+        </div>
+        <div style="flex: 1;">
+            <a href="{{ url_for('user.profile', username=mentor.username) }}" style="font-weight: 600;">@{{ mentor.username }}</a>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">{{ mentor.role|capitalize }}</div>
+        </div>
+        <a href="{{ url_for('user.profile', username=mentor.username) }}" class="btn-primary" style="padding: 0.4rem 1rem; width: auto; font-size: 0.85rem;">View Profile</a>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="comments-section">
+    <h3>Comments ({{ post.comments|length }})</h3>
+    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1rem 0 1.5rem;">
+    
+    {% if current_user %}
+    <form method="POST" action="{{ url_for('post.add_comment', post_id=post.id) }}" style="margin-bottom: 2rem;">
+        <div class="form-group">
+            <textarea name="content" class="form-control" rows="3" placeholder="Add to the discussion..." required></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width: auto;">Post Comment</button>
+    </form>
+    {% else %}
+    <p style="margin-bottom: 2rem;">Please <a href="{{ url_for('auth.login') }}">login</a> to leave a comment.</p>
+    {% endif %}
+
+    {% for comment in post.comments|sort(attribute='created_at') %}
+    <div class="comment">
+        <div class="comment-header">
+            <a href="{{ url_for('user.profile', username=comment.author.username) }}" style="font-weight: 600; color: var(--text-main);">@{{ comment.author.username }}</a>
+            &bull; {{ comment.created_at.strftime('%b %d, %H:%M') }}
+        </div>
+        <div style="color: var(--text-main);">
+            {{ comment.content.replace('\n', '<br>') | safe }}
+        </div>
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted);">No comments yet. Start the conversation!</p>
+    {% endfor %}
+</div>
+{% endblock %}

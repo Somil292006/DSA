@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="text-align: center; padding: 3rem 1.5rem; position: relative;">
+    {% if session.get('user_id') == user.id %}
+    <div style="position: absolute; top: 1.5rem; right: 1.5rem;">
+        <a href="{{ url_for('user.edit_profile') }}" class="btn-primary" style="padding: 0.4rem 1rem; font-size: 0.85rem; background: var(--border-color); color: var(--text-main);">Edit Profile</a>
+    </div>
+    {% elif session.get('user_id') %}
+    <div style="position: absolute; top: 1.5rem; right: 1.5rem;">
+        <a href="{{ url_for('chat.chat_view', user_id=user.id) }}" class="btn-primary" style="padding: 0.4rem 1rem; font-size: 0.85rem; display: inline-flex; gap: 0.4rem; align-items: center;">💬 Message</a>
+    </div>
+    {% endif %}
+
+    {% if user.profile_picture %}
+    <img src="{{ url_for('static', filename='uploads/' + user.profile_picture) }}" alt="Profile Picture" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary-blue); margin: 0 auto 1.5rem; display: block;">
+    {% else %}
+    <div style="width: 100px; height: 100px; border-radius: 50%; background: var(--light-blue); color: var(--text-main); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 700; margin: 0 auto 1.5rem;">
+        {{ user.username[0]|upper }}
+    </div>
+    {% endif %}
+    
+    <h2 style="font-size: 2rem; margin-bottom: 0.5rem; color: var(--text-main);">@{{ user.username }}</h2>
+    <div style="margin-bottom: 1rem;">
+        <span class="tag" style="font-size: 0.9rem;">
+            {{ user.role|capitalize }}
+        </span>
+    </div>
+    
+    {% if user.bio %}
+        <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto 1.5rem;">{{ user.bio }}</p>
+    {% endif %}
+    
+    {% if user.skills %}
+        <div class="tags" style="justify-content: center; margin-bottom: 2rem;">
+            {% for skill in user.skills.split(',') %}
+                <span class="tag">{{ skill.strip() }}</span>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+
+<h3 style="margin-bottom: 1.5rem;">Posts by @{{ user.username }}</h3>
+
+{% for post in user.posts|sort(attribute='created_at', reverse=True) %}
+<div class="card">
+    <div class="post-header">
+        <div class="post-time">{{ post.created_at.strftime('%b %d, %Y') }}</div>
+    </div>
+    <a href="{{ url_for('post.view_post', post_id=post.id) }}">
+        <h3 class="post-title">{{ post.title }}</h3>
+        <p class="post-body">{{ post.description[:150] }}{% if post.description|length > 150 %}...{% endif %}</p>
+    </a>
+    <div class="tags">
+        {% if post.tags %}
+            {% for tag in post.tags.split(',') %}
+                <span class="tag">#{{ tag.strip() }}</span>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<p style="text-align: center; color: var(--text-muted);">No posts authored by this user yet.</p>
+{% endfor %}
+
+{% endblock %}

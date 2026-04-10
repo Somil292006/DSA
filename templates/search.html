@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="feed-header">
+    <h2>Search Results</h2>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">
+        {% if query %}
+            Results for "{{ query }}"
+        {% else %}
+            Enter a search query to find users.
+        {% endif %}
+    </p>
+</div>
+
+{% if query %}
+    {% for user in users %}
+    <div class="card" style="display: flex; align-items: center; gap: 1.5rem;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--light-blue); color: var(--primary-blue); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700;">
+            {{ user.username[0]|upper }}
+        </div>
+        <div style="flex: 1;">
+            <a href="{{ url_for('user.profile', username=user.username) }}">
+                <h3 style="margin-bottom: 0.2rem;">@{{ user.username }}</h3>
+            </a>
+            <span class="tag" style="background: #eef2ff; color: #4f46e5; font-size: 0.8rem; padding: 0.1rem 0.5rem;">
+                {{ user.role|capitalize }}
+            </span>
+            {% if user.skills %}
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">Skills: {{ user.skills }}</p>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('user.profile', username=user.username) }}" class="btn-primary" style="width: auto;">View Portfolio</a>
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 3rem;">
+        <h3>No users found.</h3>
+        <p>Try searching for different skills or usernames.</p>
+    </div>
+    {% endfor %}
+{% endif %}
+
+{% endblock %}

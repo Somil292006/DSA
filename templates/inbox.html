@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="feed-header">
+    <h2>Your Inbox</h2>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">Private conversations with other users.</p>
+</div>
+
+{% for conv in conversations %}
+<div class="card" style="padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: 0.2s;" onclick="window.location='{{ url_for('chat.chat_view', user_id=conv.user.id) }}'">
+    <div style="display: flex; align-items: center; gap: 1rem;">
+        {% if conv.user.profile_picture %}
+            <img src="{{ url_for('static', filename='uploads/' + conv.user.profile_picture) }}" alt="Avatar" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+        {% else %}
+            <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--light-blue); color: var(--text-main); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.5rem;">
+                {{ conv.user.username[0]|upper }}
+            </div>
+        {% endif %}
+        <div>
+            <h3 style="font-size: 1.1rem; color: var(--text-main); margin-bottom: 0.2rem;">@{{ conv.user.username }}</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">
+                {% if conv.last_message.sender_id == session.get('user_id') %}You: {% endif %}
+                {{ conv.last_message.content[:50] }}{% if conv.last_message.content|length > 50 %}...{% endif %}
+            </p>
+        </div>
+    </div>
+    <div style="font-size: 0.8rem; color: var(--text-muted);">
+        {{ conv.last_message.timestamp.strftime('%b %d') }}
+    </div>
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 3rem;">
+    <h3 style="color: var(--text-main);">No conversations yet</h3>
+    <p style="color: var(--text-muted);">Visit someone's profile to send them a message.</p>
+</div>
+{% endfor %}
+{% endblock %}

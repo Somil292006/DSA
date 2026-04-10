@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container" style="max-width: 600px;">
+    <h2 style="margin-bottom: 1.5rem;">Create a Post</h2>
+    <form method="POST" action="{{ url_for('post.create_post') }}" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" class="form-control" placeholder="What is your academic goal or problem?" required>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" class="form-control" rows="6" placeholder="Provide more details..." required></textarea>
+        </div>
+        <div class="form-group">
+            <label for="tags">Tags (comma separated)</label>
+            <input type="text" id="tags" name="tags" class="form-control" placeholder="e.g. Machine Learning, React, Physics">
+        </div>
+        <div class="form-group">
+            <label for="image">Upload Image (Optional)</label>
+            <input type="file" id="image" name="image" class="form-control" accept="image/*">
+        </div>
+        <button type="submit" class="btn-primary">Post & Match Mentors</button>
+    </form>
+</div>
+{% endblock %}

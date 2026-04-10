@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MentorMesh</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('post.index') }}" class="brand">MentorMesh</a>
+            
+            <form action="{{ url_for('search.search') }}" method="GET" class="search-form">
+                <input type="text" name="q" placeholder="Search users or skills..." class="search-input">
+            </form>
+            
+            <div class="nav-links">
+                <a href="{{ url_for('post.index') }}" class="nav-btn">Feed</a>
+                {% if current_user %}
+                    <a href="{{ url_for('chat.inbox') }}" class="nav-btn" style="position: relative;">
+                        Inbox
+                    </a>
+                    <a href="{{ url_for('post.create_post') }}" class="nav-btn create-btn">Create Post</a>
+                    <a href="{{ url_for('user.profile', username=current_user.username) }}" class="nav-btn">Profile</a>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-btn logout-btn">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="nav-btn">Login</a>
+                    <a href="{{ url_for('auth.register') }}" class="nav-btn signup-btn">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <div class="flash">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="feed-header">
+    <h2>Academic Feed</h2>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">Discover academic problems, goals, and opportunities.</p>
+</div>
+
+{% for post in posts %}
+<div class="card">
+    <div class="post-header" style="display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem;">
+        {% if post.author.profile_picture %}
+            <img src="{{ url_for('static', filename='uploads/' + post.author.profile_picture) }}" alt="Avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+        {% else %}
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--light-blue); color: var(--text-main); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem;">
+                {{ post.author.username[0]|upper }}
+            </div>
+        {% endif %}
+        <div>
+            <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-main);">
+                {% if post.tags %}m/{{ post.tags.split(',')[0].strip() }}{% else %}m/General{% endif %}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                <a href="{{ url_for('user.profile', username=post.author.username) }}" style="color: inherit; text-decoration: none;">u/{{ post.author.username }}</a> • {{ post.created_at.strftime('%H:%M %b %d') }}
+            </div>
+        </div>
+    </div>
+    
+    <a href="{{ url_for('post.view_post', post_id=post.id) }}">
+        <h3 class="post-title">{{ post.title }}</h3>
+        <p class="post-body">{{ post.description[:150] }}{% if post.description|length > 150 %}...{% endif %}</p>
+        {% if post.image_path %}
+        <div class="post-image" style="margin-bottom: 1rem;">
+            <img src="{{ url_for('static', filename='uploads/' + post.image_path) }}" alt="Post image" style="max-width: 100%; border-radius: 8px;">
+        </div>
+        {% endif %}
+    </a>
+    
+    <div class="post-footer">
+        <div class="pill-group">
+            <form action="{{ url_for('post.like_post', post_id=post.id) }}" method="POST" class="action-form">
+                <button type="submit" class="pill-btn">
+                    <span style="color: #ff4500;">⬆️</span> {{ post.likes }} <span style="color: #718096; margin-left: 5px;">⬇️</span>
+                </button>
+            </form>
+            <a href="{{ url_for('post.view_post', post_id=post.id) }}" class="pill-btn">
+                💬 {{ post.comments|length }}
+            </a>
+            <button class="pill-btn" onclick="event.preventDefault(); navigator.clipboard.writeText('{{ url_for('post.view_post', post_id=post.id, _external=True) }}'); alert('Link copied!')">
+                ↗️ Share
+            </button>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 3rem;">
+    <h3>No posts yet!</h3>
+    <p>Be the first to create an academic goal or problem.</p>
+</div>
+{% endfor %}
+{% endblock %}
